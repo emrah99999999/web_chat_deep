@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هوش مصنوعی چندمنظوره - Hugging Face</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0a1a, #1a1a3a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 1.5rem;
+            color: #fff;
+        }
+        .app {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(30px);
+            border-radius: 2.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            background: linear-gradient(to left, #00c9ff, #92fe9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .api-key-bar {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: rgba(0,0,0,0.3);
+            border-radius: 2rem;
+            padding: 0.4rem 1rem;
+        }
+        .api-key-bar input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            outline: none;
+            font-size: 0.9rem;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 0.6rem 1.8rem;
+            border-radius: 2rem;
+            background: rgba(255,255,255,0.08);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #00c9ff, #92fe9d);
+            border-color: transparent;
+            color: #000;
+            font-weight: 700;
+        }
+        .panel {
+            display: none;
+            animation: fade 0.3s;
+        }
+        .panel.active {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        select, textarea, input[type="text"], input[type="password"] {
+            width: 100%;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 1rem;
+            padding: 0.7rem 1rem;
+            color: #fff;
+            outline: none;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        select:focus, textarea:focus, input:focus {
+            border-color: #00c9ff;
+            box-shadow: 0 0 15px #00c9ff44;
+        }
+        .btn {
+            background: linear-gradient(135deg, #00c9ff, #92fe9d);
+            border: none;
+            color: #000;
+            font-weight: 700;
+            padding: 0.7rem 2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .chat-container {
+            background: rgba(0,0,0,0.3);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            height: 450px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .message {
+            max-width: 85%;
+            padding: 0.7rem 1.2rem;
+            border-radius: 1.2rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            position: relative;
+        }
+        .message.user {
+            align-self: flex-end;
+            background: #00c9ff33;
+            border: 1px solid #00c9ff;
+        }
+        .message.assistant {
+            align-self: flex-start;
+            background: #1e1e3a;
+            border: 1px solid #444;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .file-attach {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .preview-thumb {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            border: 1px solid #aaa;
+        }
+        .result-media {
+            width: 100%;
+            max-height: 400px;
+            border-radius: 1.5rem;
+            margin-top: 1rem;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .error {
+            color: #ff5c5c;
+            margin-top: 0.5rem;
+        }
+        .loading-spinner {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top-color: #00c9ff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        a { color: #00c9ff; }
+        small { font-size: 0.8rem; color: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1>🤖 پلتفرم یکپارچه Hugging Face</h1>
+        <div class="api-key-bar">
+            <span>🔑</span>
+            <input type="password" id="hfKey" placeholder="توکن Hugging Face (hf_...)" dir="ltr">
+            <small>(<a href="https://huggingface.co/settings/tokens" target="_blank">دریافت رایگان</a>)</small>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="chat">💬 چت / کدنویسی / تحلیل تصویر</div>
+            <div class="tab" data-tab="image">🖼️ تولید و ویرایش تصویر</div>
+            <div class="tab" data-tab="video">🎬 تولید ویدیو</div>
+        </div>
+
+        <!-- پنل چت -->
+        <div class="panel active" id="panel-chat">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                <div style="flex:2;">
+                    <label>🧠 مدل</label>
+                    <select id="chatModel">
+                        <optgroup label="چت و عمومی">
+                            <option value="mistralai/Mistral-7B-Instruct-v0.2">Mistral 7B (چت فارسی متوسط)</option>
+                            <option value="microsoft/Phi-3-mini-4k-instruct">Phi-3 Mini (سریع، انگلیسی)</option>
+                            <option value="google/gemma-2-2b-it">Gemma 2 2B (چت سبک)</option>
+                            <option value="meta-llama/Meta-Llama-3-8B-Instruct">Llama 3 8B (نیاز به تأیید)</option>
+                        </optgroup>
+                        <optgroup label="کدنویسی">
+                            <option value="codellama/CodeLlama-7b-Instruct-hf">CodeLlama 7B (کدنویسی)</option>
+                            <option value="bigcode/starcoder2-3b">StarCoder2 3B (کدنویسی)</option>
+                        </optgroup>
+                        <optgroup label="چندوجهی (دریافت تصویر)">
+                            <option value="llava-hf/llava-1.5-7b-hf">LLaVA 1.5 (تحلیل تصویر)</option>
+                            <option value="llava-hf/llava-v1.6-mistral-7b-hf">LLaVA 1.6 (قوی‌تر)</option>
+                            <option value="Salesforce/blip2-opt-2.7b">BLIP-2 (پرسش تصویر)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div style="flex:1; display: flex; align-items: flex-end; gap: 0.5rem;">
+                    <button class="btn" id="attachImageBtn">📎 افزودن تصویر</button>
+                    <input type="file" id="chatImageInput" accept="image/*" class="hidden">
+                </div>
+            </div>
+            <div id="chatPreview" class="hidden" style="margin-bottom:0.5rem;">
+                <img id="chatPreviewImg" class="preview-thumb" alt="">
+                <button id="removeChatImg" style="background:#ff5c5c; border:none; color:#fff; border-radius:50%; width:25px; height:25px; cursor:pointer;">✕</button>
+            </div>
+            <div class="chat-container" id="chatHistory"></div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                <textarea id="chatInput" placeholder="پیام..." rows="2" style="flex:1;"></textarea>
+                <button class="btn" id="sendChatBtn">📨</button>
+            </div>
+            <button class="btn" id="clearChatBtn" style="margin-top:0.5rem;">🗑️ پاک کردن گفتگو</button>
+        </div>
+
+        <!-- پنل تصویر -->
+        <div class="panel" id="panel-image">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <div style="flex:1;">
+                    <label>🎨 مدل تصویر</label>
+                    <select id="imageModel">
+                        <option value="stabilityai/stable-diffusion-2-1">Stable Diffusion 2.1</option>
+                        <option value="runwayml/stable-diffusion-v1-5">SD 1.5 (خلاقانه)</option>
+                        <option value="CompVis/stable-diffusion-v1-4">SD 1.4</option>
+                        <option value="prompthero/openjourney">Openjourney (هنری)</option>
+                        <option value="black-forest-labs/FLUX.1-dev">FLUX.1-dev (کیفیت بالا - نیاز به تأیید)</option>
+                    </select>
+                </div>
+                <div style="flex:1;">
+                    <label>📐 ابعاد</label>
+                    <select id="imgSize">
+                        <option value="1024x1024">مربع 1024</option>
+                        <option value="768x1024">عمودی</option>
+                        <option value="1024x768">افقی</option>
+                    </select>
+                </div>
+            </div>
+            <label>📝 پرامپت</label>
+            <textarea id="imgPrompt" placeholder="توصیف تصویر..."></textarea>
+            <div style="margin:0.5rem 0;">
+                <label>🖼️ تصویر مرجع (اختیاری)</label>
+                <div class="file-attach">
+                    <button class="btn" id="imgUploadTrigger">📁 انتخاب</button>
+                    <input type="file" id="imgFileInput" accept="image/*" class="hidden">
+                    <span id="imgFileName"></span>
+                </div>
+            </div>
+            <div id="imgStrengthBox" class="hidden">
+                <label>🎚️ قدرت: <span id="strengthVal">0.7</span></label>
+                <input type="range" id="strengthSlider" min="0" max="1" step="0.01" value="0.7">
+            </div>
+            <button class="btn" id="genImgBtn">🚀 تولید</button>
+            <div class="loading-spinner hidden" id="imgLoading"><div class="spinner"></div><span>در حال ساخت...</span></div>
+            <div class="hidden" id="imgResult">
+                <img id="resultImg" class="result-media" alt="">
+                <a class="btn" id="downloadImgBtn">⬇️ دانلود</a>
+            </div>
+            <div class="error hidden" id="imgError"></div>
+        </div>
+
+        <!-- پنل ویدیو -->
+        <div class="panel" id="panel-video">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                <div style="flex:1;">
+                    <label>🎥 مدل ویدیو</label>
+                    <select id="videoModel">
+                        <optgroup label="متن به ویدیو">
+                            <option value="ali-vilab/text-to-video-ms-1.7b">Modelscope 1.7B</option>
+                            <option value="cerspense/zeroscope_v2_576w" selected>Zeroscope v2</option>
+                            <option value="kabachuha/zeroscope-v2-xl">Zeroscope XL</option>
+                        </optgroup>
+                        <optgroup label="تصویر به ویدیو">
+                            <option value="stabilityai/stable-video-diffusion-img2vid">SVD (14f)</option>
+                            <option value="stabilityai/stable-video-diffusion-img2vid-xt">SVD XT (25f)</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+            <div id="text2vidBox">
+                <label>📜 پرامپت</label>
+                <textarea id="vidPrompt"></textarea>
+            </div>
+            <div id="img2vidBox" class="hidden">
+                <label>🖼️ تصویر</label>
+                <div class="file-attach">
+                    <button class="btn" id="vidImgTrigger">📁 انتخاب</button>
+                    <input type="file" id="vidImgInput" accept="image/*" class="hidden">
+                    <span id="vidImgName"></span>
+                </div>
+            </div>
+            <button class="btn" id="genVidBtn">🎬 تولید</button>
+            <div class="loading-spinner hidden" id="vidLoading"><div class="spinner"></div><span>در حال ساخت ویدیو...</span></div>
+            <div class="hidden" id="vidResult">
+                <video id="resultVid" controls class="result-media"></video>
+                <a class="btn" id="downloadVidBtn">⬇️ دانلود</a>
+            </div>
+            <div class="error hidden" id="vidError"></div>
+        </div>
+    </div>
+
+    <script>
+        // ----- ابزارهای مشترک -----
+        const hfKeyInput = document.getElementById('hfKey');
+        hfKeyInput.value = localStorage.getItem('hf_key') || '';
+        hfKeyInput.addEventListener('input', () => localStorage.setItem('hf_key', hfKeyInput.value.trim()));
+
+        function getKey() {
+            const key = hfKeyInput.value.trim();
+            if (!key.startsWith('hf_')) throw new Error('لطفاً توکن معتبر Hugging Face وارد کنید.');
+            return key;
+        }
+
+        async function callHF(model, payload) {
+            const key = getKey();
+            const res = await fetch(`https://api-inference.huggingface.co/models/${model}`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${key}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                if (res.status === 503) throw new Error('مدل در حال بارگذاری است، کمی صبر کنید.');
+                throw new Error(err.error || `خطای ${res.status}`);
+            }
+            const contentType = res.headers.get('content-type');
+            if (contentType && (contentType.includes('image') || contentType.includes('video'))) {
+                return await res.blob();
+            }
+            return await res.json();
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ----- تب‌ها -----
+        const tabs = document.querySelectorAll('.tab');
+        const panels = document.querySelectorAll('.panel');
+        tabs.forEach(t => {
+            t.addEventListener('click', () => {
+                tabs.forEach(tb => tb.classList.remove('active'));
+                t.classList.add('active');
+                panels.forEach(p => p.classList.remove('active'));
+                document.getElementById(`panel-${t.dataset.tab}`).classList.add('active');
+            });
+        });
+
+        // ----- بخش چت -----
+        const chatHistoryDiv = document.getElementById('chatHistory');
+        const chatInput = document.getElementById('chatInput');
+        const sendChatBtn = document.getElementById('sendChatBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const chatModelSelect = document.getElementById('chatModel');
+        const attachImageBtn = document.getElementById('attachImageBtn');
+        const chatImageInput = document.getElementById('chatImageInput');
+        const chatPreviewDiv = document.getElementById('chatPreview');
+        const chatPreviewImg = document.getElementById('chatPreviewImg');
+        const removeChatImgBtn = document.getElementById('removeChatImg');
+
+        let chatMessages = JSON.parse(localStorage.getItem('chat_history') || '[]');
+        let pendingImageBase64 = null;
+        let pendingImageFile = null;
+
+        function saveChat() {
+            localStorage.setItem('chat_history', JSON.stringify(chatMessages));
+        }
+
+        function renderChat() {
+            chatHistoryDiv.innerHTML = chatMessages.map((m, i) => `
+                <div class="message ${m.role}">
+                    ${m.role === 'assistant' ? '<button class="copy-btn" data-text="'+encodeURIComponent(m.content)+'">📋</button>' : ''}
+                    ${m.image ? `<img src="${m.image}" style="max-width:200px; border-radius:1rem; margin-bottom:0.3rem;">` : ''}
+                    ${escapeHtml(m.content)}
+                </div>
+            `).join('');
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+            // bind copy buttons
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const text = decodeURIComponent(e.target.dataset.text);
+                    navigator.clipboard.writeText(text).then(() => alert('کپی شد'));
+                });
+            });
+        }
+        function escapeHtml(t) { return t.replace(/</g,'&lt;'); }
+
+        attachImageBtn.addEventListener('click', () => chatImageInput.click());
+        chatImageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            pendingImageFile = file;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                pendingImageBase64 = ev.target.result.split(',')[1];
+                chatPreviewImg.src = ev.target.result;
+                chatPreviewDiv.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+        removeChatImgBtn.addEventListener('click', () => {
+            pendingImageBase64 = null;
+            pendingImageFile = null;
+            chatImageInput.value = '';
+            chatPreviewDiv.classList.add('hidden');
+        });
+
+        async function sendChatMessage() {
+            const text = chatInput.value.trim();
+            if (!text && !pendingImageBase64) return;
+            const userMsg = { role: 'user', content: text || 'تصویر زیر را تحلیل کن' };
+            if (pendingImageBase64) {
+                userMsg.image = `data:image/${pendingImageFile.type.split('/')[1]};base64,${pendingImageBase64}`;
+            }
+            chatMessages.push(userMsg);
+            chatInput.value = '';
+            // reset image state
+            pendingImageBase64 = null;
+            pendingImageFile = null;
+            chatImageInput.value = '';
+            chatPreviewDiv.classList.add('hidden');
+            renderChat();
+            saveChat();
+            sendChatBtn.disabled = true;
+            try {
+                const model = chatModelSelect.value;
+                const isVision = model.includes('llava') || model.includes('blip');
+                let payload;
+                if (isVision && userMsg.image) {
+                    // ارسال تصویر و سوال
+                    payload = {
+                        inputs: {
+                            image: pendingImageBase64 || (await fileToBase64(await fetch(userMsg.image).then(r=>r.blob()))),
+                            question: text || 'Describe the image'
+                        }
+                    };
+                } else {
+                    // مکالمه عادی
+                    const pastUser = chatMessages.filter(m => m.role === 'user').slice(0, -1).map(m => m.content);
+                    const pastAssistant = chatMessages.filter(m => m.role === 'assistant').map(m => m.content);
+                    payload = {
+                        inputs: {
+                            past_user_inputs: pastUser,
+                            generated_responses: pastAssistant,
+                            text: text
+                        }
+                    };
+                }
+                const result = await callHF(model, payload);
+                let responseText = '';
+                if (result.generated_text) responseText = result.generated_text;
+                else if (result.conversation?.generated_responses?.length) responseText = result.conversation.generated_responses[0];
+                else if (result[0]?.generated_text) responseText = result[0].generated_text;
+                else responseText = JSON.stringify(result);
+                chatMessages.push({ role: 'assistant', content: responseText });
+                saveChat();
+                renderChat();
+            } catch (e) {
+                chatMessages.push({ role: 'assistant', content: `⚠️ خطا: ${e.message}` });
+                renderChat();
+            } finally {
+                sendChatBtn.disabled = false;
+            }
+        }
+
+        sendChatBtn.addEventListener('click', sendChatMessage);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        });
+        clearChatBtn.addEventListener('click', () => {
+            chatMessages = [];
+            saveChat();
+            renderChat();
+        });
+
+        // ----- بخش تصویر -----
+        const imgModel = document.getElementById('imageModel');
+        const imgPrompt = document.getElementById('imgPrompt');
+        const imgSize = document.getElementById('imgSize');
+        const imgFileInput = document.getElementById('imgFileInput');
+        const imgFileName = document.getElementById('imgFileName');
+        const strengthBox = document.getElementById('imgStrengthBox');
+        const strengthSlider = document.getElementById('strengthSlider');
+        const strengthVal = document.getElementById('strengthVal');
+        const genImgBtn = document.getElementById('genImgBtn');
+        const imgLoading = document.getElementById('imgLoading');
+        const imgResult = document.getElementById('imgResult');
+        const resultImg = document.getElementById('resultImg');
+        const downloadImgBtn = document.getElementById('downloadImgBtn');
+        const imgError = document.getElementById('imgError');
+
+        document.getElementById('imgUploadTrigger').addEventListener('click', () => imgFileInput.click());
+        imgFileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                imgFileName.textContent = e.target.files[0].name;
+                strengthBox.classList.remove('hidden');
+            } else {
+                imgFileName.textContent = '';
+                strengthBox.classList.add('hidden');
+            }
+        });
+        strengthSlider.addEventListener('input', () => strengthVal.textContent = strengthSlider.value);
+
+        genImgBtn.addEventListener('click', async () => {
+            const prompt = imgPrompt.value.trim();
+            if (!prompt) return showImgError('پرامپت وارد کنید');
+            imgError.classList.add('hidden');
+            imgResult.classList.add('hidden');
+            imgLoading.classList.remove('hidden');
+            genImgBtn.disabled = true;
+            try {
+                const [w, h] = imgSize.value.split('x');
+                let payload = { inputs: prompt };
+                if (imgFileInput.files[0]) {
+                    const b64 = await fileToBase64(imgFileInput.files[0]);
+                    payload = {
+                        inputs: prompt,
+                        parameters: {
+                            image: b64,
+                            strength: parseFloat(strengthSlider.value)
+                        }
+                    };
+                }
+                const blob = await callHF(imgModel.value, payload);
+                const url = URL.createObjectURL(blob);
+                resultImg.src = url;
+                imgLoading.classList.add('hidden');
+                imgResult.classList.remove('hidden');
+                downloadImgBtn.href = url;
+                downloadImgBtn.download = 'ai-image.png';
+            } catch (e) {
+                showImgError(e.message);
+                imgLoading.classList.add('hidden');
+            } finally {
+                genImgBtn.disabled = false;
+            }
+        });
+        function showImgError(msg) {
+            imgError.textContent = msg;
+            imgError.classList.remove('hidden');
+        }
+
+        // ----- بخش ویدیو -----
+        const videoModel = document.getElementById('videoModel');
+        const vidPrompt = document.getElementById('vidPrompt');
+        const text2vidBox = document.getElementById('text2vidBox');
+        const img2vidBox = document.getElementById('img2vidBox');
+        const vidImgInput = document.getElementById('vidImgInput');
+        const vidImgName = document.getElementById('vidImgName');
+        const genVidBtn = document.getElementById('genVidBtn');
+        const vidLoading = document.getElementById('vidLoading');
+        const vidResult = document.getElementById('vidResult');
+        const resultVid = document.getElementById('resultVid');
+        const downloadVidBtn = document.getElementById('downloadVidBtn');
+        const vidError = document.getElementById('vidError');
+
+        videoModel.addEventListener('change', function() {
+            const isImg2vid = this.value.includes('stable-video');
+            text2vidBox.classList.toggle('hidden', isImg2vid);
+            img2vidBox.classList.toggle('hidden', !isImg2vid);
+        });
+
+        document.getElementById('vidImgTrigger').addEventListener('click', () => vidImgInput.click());
+        vidImgInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) vidImgName.textContent = e.target.files[0].name;
+        });
+
+        genVidBtn.addEventListener('click', async () => {
+            vidError.classList.add('hidden');
+            vidResult.classList.add('hidden');
+            vidLoading.classList.remove('hidden');
+            genVidBtn.disabled = true;
+            try {
+                const model = videoModel.value;
+                let payload;
+                if (model.includes('stable-video')) {
+                    const file = vidImgInput.files[0];
+                    if (!file) throw new Error('تصویر انتخاب کنید');
+                    const b64 = await fileToBase64(file);
+                    payload = { inputs: { image: b64 } };
+                } else {
+                    const prompt = vidPrompt.value.trim();
+                    if (!prompt) throw new Error('پرامپت بنویسید');
+                    payload = { inputs: prompt };
+                }
+                const blob = await callHF(model, payload);
+                const url = URL.createObjectURL(blob);
+                resultVid.src = url;
+                vidLoading.classList.add('hidden');
+                vidResult.classList.remove('hidden');
+                downloadVidBtn.href = url;
+                downloadVidBtn.download = 'ai-video.mp4';
+            } catch (e) {
+                vidError.textContent = e.message;
+                vidError.classList.remove('hidden');
+                vidLoading.classList.add('hidden');
+            } finally {
+                genVidBtn.disabled = false;
+            }
+        });
+
+        renderChat();
+    </script>
+</body>
+</html>
