@@ -6,211 +6,227 @@
     <title>هوش مصنوعی چندمنظوره - Hugging Face</title>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Vazirmatn', sans-serif;
-        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Vazirmatn',sans-serif; }
         body {
-            background: linear-gradient(135deg, #0a0a1a, #1a1a3a);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            padding: 1.5rem;
-            color: #fff;
+            background:linear-gradient(135deg,#0a0a1a,#1a1a3a);
+            min-height:100vh; display:flex; justify-content:center;
+            padding:1.5rem; color:#fff;
         }
         .app {
-            width: 100%;
-            max-width: 1000px;
-            background: rgba(255,255,255,0.03);
-            backdrop-filter: blur(30px);
-            border-radius: 2.5rem;
-            padding: 2rem;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
-            border: 1px solid rgba(255,255,255,0.1);
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
+            width:100%; max-width:1000px;
+            background:rgba(255,255,255,0.03); backdrop-filter:blur(30px);
+            border-radius:2.5rem; padding:2rem;
+            box-shadow:0 25px 60px rgba(0,0,0,0.7);
+            border:1px solid rgba(255,255,255,0.1);
+            display:flex; flex-direction:column; gap:1.5rem;
         }
         h1 {
-            text-align: center;
-            font-size: 2rem;
-            background: linear-gradient(to left, #00c9ff, #92fe9d);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            text-align:center; font-size:2rem;
+            background:linear-gradient(to left,#00c9ff,#92fe9d);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
         }
         .api-key-bar {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-            background: rgba(0,0,0,0.3);
-            border-radius: 2rem;
-            padding: 0.4rem 1rem;
+            display:flex; gap:0.5rem; align-items:center;
+            background:rgba(0,0,0,0.3); border-radius:2rem; padding:0.4rem 1rem;
         }
         .api-key-bar input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: #fff;
-            outline: none;
-            font-size: 0.9rem;
+            flex:1; background:transparent; border:none; color:#fff; outline:none; font-size:0.9rem;
         }
-        .tabs {
-            display: flex;
-            justify-content: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
+        select,textarea,input[type="text"],input[type="password"],input[type="number"] {
+            width:100%; background:rgba(0,0,0,0.5);
+            border:1px solid rgba(255,255,255,0.2); border-radius:1rem;
+            padding:0.7rem 1rem; color:#fff; outline:none;
+            font-size:0.95rem; transition:0.2s;
         }
-        .tab {
-            padding: 0.6rem 1.8rem;
-            border-radius: 2rem;
-            background: rgba(255,255,255,0.08);
-            cursor: pointer;
-            border: 1px solid rgba(255,255,255,0.2);
-            font-weight: 500;
-            transition: 0.3s;
+        select:focus,textarea:focus,input:focus {
+            border-color:#00c9ff; box-shadow:0 0 15px #00c9ff44;
         }
-        .tab.active {
-            background: linear-gradient(135deg, #00c9ff, #92fe9d);
-            border-color: transparent;
-            color: #000;
-            font-weight: 700;
-        }
-        .panel {
-            display: none;
-            animation: fade 0.3s;
-        }
-        .panel.active {
-            display: block;
-        }
-        @keyframes fade {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        select, textarea, input[type="text"], input[type="password"] {
-            width: 100%;
-            background: rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 1rem;
-            padding: 0.7rem 1rem;
-            color: #fff;
-            outline: none;
-            font-size: 0.95rem;
-            transition: 0.2s;
-        }
-        select:focus, textarea:focus, input:focus {
-            border-color: #00c9ff;
-            box-shadow: 0 0 15px #00c9ff44;
-        }
+        label { font-size:0.85rem; color:#aaa; margin-bottom:0.3rem; display:block; }
         .btn {
-            background: linear-gradient(135deg, #00c9ff, #92fe9d);
-            border: none;
-            color: #000;
-            font-weight: 700;
-            padding: 0.7rem 2rem;
-            border-radius: 2rem;
-            cursor: pointer;
-            transition: 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
+            background:linear-gradient(135deg,#00c9ff,#92fe9d); border:none; color:#000;
+            font-weight:700; padding:0.7rem 2rem; border-radius:2rem; cursor:pointer;
+            transition:0.3s; display:inline-flex; align-items:center; gap:0.3rem; font-size:0.9rem;
         }
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        .btn:disabled { opacity:0.5; cursor:not-allowed; }
+        .btn:hover:not(:disabled) { transform:scale(1.02); box-shadow:0 0 20px #00c9ff44; }
+        .btn-danger { background:linear-gradient(135deg,#ff5c5c,#ff8c8c); }
+        .btn-small { padding:0.3rem 0.8rem; font-size:0.75rem; border-radius:1rem; }
+        .tabs { display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap; }
+        .tab {
+            padding:0.6rem 1.8rem; border-radius:2rem;
+            background:rgba(255,255,255,0.08); cursor:pointer;
+            border:1px solid rgba(255,255,255,0.2); font-weight:500; transition:0.3s;
         }
+        .tab:hover { background:rgba(255,255,255,0.15); }
+        .tab.active {
+            background:linear-gradient(135deg,#00c9ff,#92fe9d);
+            border-color:transparent; color:#000; font-weight:700;
+        }
+        .panel { display:none; animation:fade 0.3s; }
+        .panel.active { display:block; }
+        @keyframes fade { from{opacity:0;transform:translateY(15px)} to{opacity:1;transform:translateY(0)} }
         .chat-container {
-            background: rgba(0,0,0,0.3);
-            border-radius: 1.5rem;
-            padding: 1rem;
-            height: 450px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 0.8rem;
+            background:rgba(0,0,0,0.3); border-radius:1.5rem; padding:1rem;
+            height:450px; overflow-y:auto; display:flex; flex-direction:column; gap:0.8rem;
+            transition:border 0.3s;
         }
+        .chat-container.drop-active { border:2px dashed #00c9ff; background:rgba(0,201,255,0.05); }
         .message {
-            max-width: 85%;
-            padding: 0.7rem 1.2rem;
-            border-radius: 1.2rem;
-            white-space: pre-wrap;
-            word-break: break-word;
-            position: relative;
+            max-width:85%; padding:0.7rem 1.2rem; border-radius:1.2rem;
+            word-break:break-word; position:relative; line-height:1.7;
         }
-        .message.user {
-            align-self: flex-end;
-            background: #00c9ff33;
-            border: 1px solid #00c9ff;
+        .message.user { align-self:flex-end; background:#00c9ff33; border:1px solid #00c9ff; }
+        .message.assistant { align-self:flex-start; background:#1e1e3a; border:1px solid #444; }
+        .msg-actions {
+            position:absolute; top:5px; left:5px;
+            display:flex; gap:0.3rem; opacity:0; transition:opacity 0.2s;
         }
-        .message.assistant {
-            align-self: flex-start;
-            background: #1e1e3a;
-            border: 1px solid #444;
+        .message:hover .msg-actions { opacity:1; }
+        .msg-action-btn {
+            background:rgba(255,255,255,0.2); border:none; color:#fff;
+            padding:0.2rem 0.5rem; border-radius:0.5rem; cursor:pointer;
+            font-size:0.75rem; transition:background 0.2s;
         }
-        .copy-btn {
-            position: absolute;
-            top: 5px;
-            left: 5px;
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: #fff;
-            padding: 0.2rem 0.5rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            font-size: 0.8rem;
+        .msg-action-btn:hover { background:rgba(255,255,255,0.4); }
+        .md-content pre.code-block {
+            background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.1);
+            border-radius:0.8rem; padding:0.8rem; margin:0.5rem 0;
+            overflow-x:auto; direction:ltr; text-align:left;
         }
-        .file-attach {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+        .md-content code.inline-code {
+            background:rgba(0,201,255,0.15); padding:0.1rem 0.4rem;
+            border-radius:0.3rem; font-size:0.85em; direction:ltr;
         }
-        .preview-thumb {
-            width: 40px;
-            height: 40px;
-            object-fit: cover;
-            border-radius: 0.5rem;
-            border: 1px solid #aaa;
+        .md-content h1,.md-content h2,.md-content h3 { color:#92fe9d; margin:0.8rem 0 0.4rem; }
+        .md-content h1 { font-size:1.3rem; } .md-content h2 { font-size:1.15rem; } .md-content h3 { font-size:1.05rem; }
+        .md-content strong { color:#00c9ff; }
+        .md-content a { color:#92fe9d; text-decoration:underline; }
+        .md-content ul { padding-right:1.5rem; margin:0.3rem 0; }
+        #toastContainer {
+            position:fixed; top:1rem; left:1rem; z-index:10000;
+            display:flex; flex-direction:column; gap:0.5rem;
         }
-        .result-media {
-            width: 100%;
-            max-height: 400px;
-            border-radius: 1.5rem;
-            margin-top: 1rem;
+        .toast {
+            padding:0.8rem 1.5rem; border-radius:1rem; font-size:0.85rem;
+            color:#fff; backdrop-filter:blur(10px); animation:slideIn 0.3s ease;
+            max-width:350px; box-shadow:0 4px 15px rgba(0,0,0,0.3);
         }
-        .hidden {
-            display: none !important;
+        .toast-info { background:rgba(0,201,255,0.9); }
+        .toast-success { background:rgba(146,254,157,0.9); color:#000; }
+        .toast-error { background:rgba(255,92,92,0.9); }
+        .toast-warning { background:rgba(255,193,7,0.9); color:#000; }
+        .toast-fade-out { animation:slideOut 0.3s ease forwards; }
+        @keyframes slideIn { from{transform:translateX(-100%);opacity:0} to{transform:translateX(0);opacity:1} }
+        @keyframes slideOut { from{transform:translateX(0);opacity:1} to{transform:translateX(-100%);opacity:0} }
+        #offlineBanner {
+            position:fixed; top:0; left:0; right:0;
+            background:rgba(255,92,92,0.95); color:#fff; text-align:center;
+            padding:0.5rem; z-index:9999; font-size:0.85rem;
         }
-        .error {
-            color: #ff5c5c;
-            margin-top: 0.5rem;
+        .settings-toggle {
+            background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+            color:#aaa; padding:0.5rem 1.5rem; border-radius:2rem; cursor:pointer;
+            font-size:0.85rem; transition:0.3s; text-align:center;
         }
-        .loading-spinner {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin: 1rem 0;
+        .settings-toggle:hover { background:rgba(255,255,255,0.15); color:#fff; }
+        .settings-panel {
+            background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1);
+            border-radius:1.5rem; padding:1.5rem; display:none; animation:fade 0.3s;
         }
+        .settings-panel.open { display:block; }
+        .settings-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; }
+        .setting-item label { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem; }
+        .setting-item label span { color:#00c9ff; font-weight:700; }
+        input[type="range"] { width:100%; accent-color:#00c9ff; margin-top:0.3rem; }
+        .drop-zone {
+            border:2px dashed rgba(255,255,255,0.2); border-radius:1rem;
+            padding:2rem; text-align:center; transition:0.3s; cursor:pointer; color:#777;
+        }
+        .drop-zone.drag-over { border-color:#00c9ff; background:rgba(0,201,255,0.1); color:#00c9ff; }
+        .drop-zone.has-file { border-color:#92fe9d; background:rgba(146,254,157,0.05); color:#92fe9d; }
+        .preview-thumb { width:40px; height:40px; object-fit:cover; border-radius:0.5rem; border:1px solid #aaa; }
+        .result-media { width:100%; max-height:400px; border-radius:1.5rem; margin-top:1rem; }
+        .loading-spinner { display:flex; align-items:center; gap:1rem; margin:1rem 0; }
         .spinner {
-            width: 30px;
-            height: 30px;
-            border: 3px solid rgba(255,255,255,0.2);
-            border-top-color: #00c9ff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            width:30px; height:30px; border:3px solid rgba(255,255,255,0.2);
+            border-top-color:#00c9ff; border-radius:50%; animation:spin 0.8s linear infinite;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        a { color: #00c9ff; }
-        small { font-size: 0.8rem; color: #aaa; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+        .hidden { display:none !important; }
+        .error { color:#ff5c5c; margin-top:0.5rem; font-size:0.85rem; }
+        a { color:#00c9ff; } small { font-size:0.8rem; color:#aaa; }
+        .file-attach { display:flex; align-items:center; gap:0.5rem; }
+        .chat-loading {
+            align-self:flex-start; display:flex; gap:0.3rem;
+            padding:0.7rem 1.2rem; background:#1e1e3a;
+            border:1px solid #444; border-radius:1.2rem;
+        }
+        .chat-loading .dot {
+            width:8px; height:8px; background:#00c9ff;
+            border-radius:50%; animation:bounce 1.4s infinite both;
+        }
+        .chat-loading .dot:nth-child(2) { animation-delay:0.2s; }
+        .chat-loading .dot:nth-child(3) { animation-delay:0.4s; }
+        @keyframes bounce { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
+        .edit-area {
+            width:100%; background:rgba(0,0,0,0.5); border:1px solid #00c9ff;
+            border-radius:0.8rem; padding:0.5rem; color:#fff; outline:none;
+            font-size:0.9rem; resize:vertical; min-height:60px;
+        }
+        .edit-actions { display:flex; gap:0.5rem; margin-top:0.5rem; }
+        .cancel-btn {
+            background:rgba(255,92,92,0.3); border:1px solid #ff5c5c; color:#ff5c5c;
+            padding:0.5rem 1rem; border-radius:2rem; cursor:pointer;
+            font-size:0.85rem; transition:0.3s;
+        }
+        .cancel-btn:hover { background:rgba(255,92,92,0.5); }
+        @media(max-width:768px) {
+            body { padding:0.5rem; }
+            .app { padding:1rem; border-radius:1.5rem; }
+            h1 { font-size:1.3rem; }
+            .tab { padding:0.4rem 1rem; font-size:0.8rem; }
+            .settings-grid { grid-template-columns:1fr; }
+            .chat-container { height:350px; }
+        }
     </style>
 </head>
 <body>
+    <div id="toastContainer"></div>
+    <div id="offlineBanner" class="hidden">⚠️ اتصال اینترنت قطع شده است. لطفاً اتصال خود را بررسی کنید.</div>
+
     <div class="app">
         <h1>🤖 پلتفرم یکپارچه Hugging Face</h1>
+
         <div class="api-key-bar">
             <span>🔑</span>
             <input type="password" id="hfKey" placeholder="توکن Hugging Face (hf_...)" dir="ltr">
             <small>(<a href="https://huggingface.co/settings/tokens" target="_blank">دریافت رایگان</a>)</small>
+        </div>
+
+        <div class="settings-toggle" id="settingsToggle">⚙️ تنظیمات پیشرفته مدل</div>
+        <div class="settings-panel" id="settingsPanel">
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label>🌡️ دما (Temperature) <span id="tempVal">0.7</span></label>
+                    <input type="range" id="temperature" min="0" max="2" step="0.05" value="0.7">
+                </div>
+                <div class="setting-item">
+                    <label>📏 حداکثر توکن <span id="maxTokVal">512</span></label>
+                    <input type="range" id="maxTokens" min="32" max="4096" step="32" value="512">
+                </div>
+                <div class="setting-item">
+                    <label>🎯 Top P <span id="topPVal">0.9</span></label>
+                    <input type="range" id="topP" min="0" max="1" step="0.05" value="0.9">
+                </div>
+                <div class="setting-item">
+                    <label>🔢 Top K <span id="topKVal">50</span></label>
+                    <input type="range" id="topK" min="1" max="100" step="1" value="50">
+                </div>
+                <div class="setting-item">
+                    <label>🔄 جریان تکرار <span id="repVal">1.0</span></label>
+                    <input type="range" id="repPenalty" min="1" max="2" step="0.05" value="1.0">
+                </div>
+            </div>
         </div>
 
         <div class="tabs">
@@ -219,84 +235,92 @@
             <div class="tab" data-tab="video">🎬 تولید ویدیو</div>
         </div>
 
-        <!-- پنل چت -->
+        <!-- ===== پنل چت ===== -->
         <div class="panel active" id="panel-chat">
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
                 <div style="flex:2;">
                     <label>🧠 مدل</label>
                     <select id="chatModel">
                         <optgroup label="چت و عمومی">
-                            <option value="mistralai/Mistral-7B-Instruct-v0.2">Mistral 7B (چت فارسی متوسط)</option>
-                            <option value="microsoft/Phi-3-mini-4k-instruct">Phi-3 Mini (سریع، انگلیسی)</option>
-                            <option value="google/gemma-2-2b-it">Gemma 2 2B (چت سبک)</option>
-                            <option value="meta-llama/Meta-Llama-3-8B-Instruct">Llama 3 8B (نیاز به تأیید)</option>
+                            <option value="mistralai/Mistral-7B-Instruct-v0.2">Mistral 7B</option>
+                            <option value="microsoft/Phi-3-mini-4k-instruct">Phi-3 Mini</option>
+                            <option value="google/gemma-2-2b-it">Gemma 2 2B</option>
+                            <option value="meta-llama/Meta-Llama-3-8B-Instruct">Llama 3 8B</option>
                         </optgroup>
                         <optgroup label="کدنویسی">
-                            <option value="codellama/CodeLlama-7b-Instruct-hf">CodeLlama 7B (کدنویسی)</option>
-                            <option value="bigcode/starcoder2-3b">StarCoder2 3B (کدنویسی)</option>
+                            <option value="codellama/CodeLlama-7b-Instruct-hf">CodeLlama 7B</option>
+                            <option value="bigcode/starcoder2-3b">StarCoder2 3B</option>
                         </optgroup>
-                        <optgroup label="چندوجهی (دریافت تصویر)">
-                            <option value="llava-hf/llava-1.5-7b-hf">LLaVA 1.5 (تحلیل تصویر)</option>
-                            <option value="llava-hf/llava-v1.6-mistral-7b-hf">LLaVA 1.6 (قوی‌تر)</option>
-                            <option value="Salesforce/blip2-opt-2.7b">BLIP-2 (پرسش تصویر)</option>
+                        <optgroup label="چندوجهی (تحلیل تصویر)">
+                            <option value="llava-hf/llava-1.5-7b-hf">LLaVA 1.5</option>
+                            <option value="llava-hf/llava-v1.6-mistral-7b-hf">LLaVA 1.6</option>
+                            <option value="Salesforce/blip2-opt-2.7b">BLIP-2</option>
                         </optgroup>
                     </select>
                 </div>
-                <div style="flex:1; display: flex; align-items: flex-end; gap: 0.5rem;">
-                    <button class="btn" id="attachImageBtn">📎 افزودن تصویر</button>
+                <div style="flex:1;display:flex;align-items:flex-end;gap:0.5rem;">
+                    <button class="btn btn-small" id="attachImageBtn">📎 تصویر</button>
                     <input type="file" id="chatImageInput" accept="image/*" class="hidden">
                 </div>
             </div>
-            <div id="chatPreview" class="hidden" style="margin-bottom:0.5rem;">
+            <div id="chatPreview" class="hidden" style="margin-bottom:0.5rem;display:flex;align-items:center;gap:0.5rem;">
                 <img id="chatPreviewImg" class="preview-thumb" alt="">
-                <button id="removeChatImg" style="background:#ff5c5c; border:none; color:#fff; border-radius:50%; width:25px; height:25px; cursor:pointer;">✕</button>
+                <span id="chatImgName" style="font-size:0.8rem;color:#aaa;"></span>
+                <button id="removeChatImg" class="msg-action-btn" style="background:#ff5c5c;">✕</button>
             </div>
             <div class="chat-container" id="chatHistory"></div>
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                <textarea id="chatInput" placeholder="پیام..." rows="2" style="flex:1;"></textarea>
-                <button class="btn" id="sendChatBtn">📨</button>
+            <div style="display:flex;gap:0.5rem;margin-top:0.5rem;align-items:flex-end;">
+                <textarea id="chatInput" placeholder="پیام خود را بنویسید..." rows="2" style="flex:1;"></textarea>
+                <button class="btn" id="sendChatBtn">📨 ارسال</button>
+                <button class="cancel-btn hidden" id="cancelChatBtn">✕ لغو</button>
             </div>
-            <button class="btn" id="clearChatBtn" style="margin-top:0.5rem;">🗑️ پاک کردن گفتگو</button>
+            <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+                <button class="btn btn-small" id="clearChatBtn">🗑️ پاک کردن</button>
+                <button class="btn btn-small" id="exportChatBtn">📥 خروجی</button>
+            </div>
         </div>
 
-        <!-- پنل تصویر -->
+        <!-- ===== پنل تصویر ===== -->
         <div class="panel" id="panel-image">
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;">
                 <div style="flex:1;">
                     <label>🎨 مدل تصویر</label>
                     <select id="imageModel">
                         <option value="stabilityai/stable-diffusion-2-1">Stable Diffusion 2.1</option>
-                        <option value="runwayml/stable-diffusion-v1-5">SD 1.5 (خلاقانه)</option>
+                        <option value="runwayml/stable-diffusion-v1-5">SD 1.5</option>
                         <option value="CompVis/stable-diffusion-v1-4">SD 1.4</option>
-                        <option value="prompthero/openjourney">Openjourney (هنری)</option>
-                        <option value="black-forest-labs/FLUX.1-dev">FLUX.1-dev (کیفیت بالا - نیاز به تأیید)</option>
+                        <option value="prompthero/openjourney">Openjourney</option>
+                        <option value="black-forest-labs/FLUX.1-dev">FLUX.1-dev</option>
                     </select>
                 </div>
                 <div style="flex:1;">
                     <label>📐 ابعاد</label>
                     <select id="imgSize">
-                        <option value="1024x1024">مربع 1024</option>
-                        <option value="768x1024">عمودی</option>
-                        <option value="1024x768">افقی</option>
+                        <option value="1024x1024">مربع 1024×1024</option>
+                        <option value="768x1024">عمودی 768×1024</option>
+                        <option value="1024x768">افقی 1024×768</option>
                     </select>
                 </div>
             </div>
-            <label>📝 پرامپت</label>
-            <textarea id="imgPrompt" placeholder="توصیف تصویر..."></textarea>
+            <label style="margin-top:0.5rem;">📝 پرامپت</label>
+            <textarea id="imgPrompt" placeholder="توصیف تصویر مورد نظر..." rows="3"></textarea>
             <div style="margin:0.5rem 0;">
-                <label>🖼️ تصویر مرجع (اختیاری)</label>
-                <div class="file-attach">
-                    <button class="btn" id="imgUploadTrigger">📁 انتخاب</button>
-                    <input type="file" id="imgFileInput" accept="image/*" class="hidden">
-                    <span id="imgFileName"></span>
+                <label>🖼️ تصویر مرجع (اختیاری - برای ویرایش)</label>
+                <div class="drop-zone" id="imgDropZone">
+                    📁 فایل را اینجا بکشید یا <strong>کلیک کنید</strong>
+                    <div id="imgFileName" style="margin-top:0.5rem;color:#92fe9d;"></div>
                 </div>
+                <input type="file" id="imgFileInput" accept="image/*" class="hidden">
             </div>
             <div id="imgStrengthBox" class="hidden">
-                <label>🎚️ قدرت: <span id="strengthVal">0.7</span></label>
+                <label>🎚️ قدرت تغییر: <span id="strengthVal">0.7</span></label>
                 <input type="range" id="strengthSlider" min="0" max="1" step="0.01" value="0.7">
             </div>
-            <button class="btn" id="genImgBtn">🚀 تولید</button>
-            <div class="loading-spinner hidden" id="imgLoading"><div class="spinner"></div><span>در حال ساخت...</span></div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+                <button class="btn" id="genImgBtn">🚀 تولید تصویر</button>
+                <button class="cancel-btn hidden" id="cancelImgBtn">✕ لغو</button>
+            </div>
+            <div class="loading-spinner hidden" id="imgLoading"><div class="spinner"></div><span>در حال ساخت تصویر...</span></div>
             <div class="hidden" id="imgResult">
                 <img id="resultImg" class="result-media" alt="">
                 <a class="btn" id="downloadImgBtn">⬇️ دانلود</a>
@@ -304,9 +328,9 @@
             <div class="error hidden" id="imgError"></div>
         </div>
 
-        <!-- پنل ویدیو -->
+        <!-- ===== پنل ویدیو ===== -->
         <div class="panel" id="panel-video">
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
                 <div style="flex:1;">
                     <label>🎥 مدل ویدیو</label>
                     <select id="videoModel">
@@ -324,17 +348,20 @@
             </div>
             <div id="text2vidBox">
                 <label>📜 پرامپت</label>
-                <textarea id="vidPrompt"></textarea>
+                <textarea id="vidPrompt" placeholder="توضیح ویدیوی مورد نظر..." rows="3"></textarea>
             </div>
             <div id="img2vidBox" class="hidden">
-                <label>🖼️ تصویر</label>
-                <div class="file-attach">
-                    <button class="btn" id="vidImgTrigger">📁 انتخاب</button>
-                    <input type="file" id="vidImgInput" accept="image/*" class="hidden">
-                    <span id="vidImgName"></span>
+                <label>🖼️ تصویر مرجع</label>
+                <div class="drop-zone" id="vidDropZone">
+                    📁 فایل تصویر را اینجا بکشید یا <strong>کلیک کنید</strong>
+                    <div id="vidImgName" style="margin-top:0.5rem;color:#92fe9d;"></div>
                 </div>
+                <input type="file" id="vidImgInput" accept="image/*" class="hidden">
             </div>
-            <button class="btn" id="genVidBtn">🎬 تولید</button>
+            <div style="display:flex;gap:0.5rem;align-items:center;margin-top:0.5rem;">
+                <button class="btn" id="genVidBtn">🎬 تولید ویدیو</button>
+                <button class="cancel-btn hidden" id="cancelVidBtn">✕ لغو</button>
+            </div>
             <div class="loading-spinner hidden" id="vidLoading"><div class="spinner"></div><span>در حال ساخت ویدیو...</span></div>
             <div class="hidden" id="vidResult">
                 <video id="resultVid" controls class="result-media"></video>
@@ -344,318 +371,657 @@
         </div>
     </div>
 
-    <script>
-        // ----- ابزارهای مشترک -----
-        const hfKeyInput = document.getElementById('hfKey');
-        hfKeyInput.value = localStorage.getItem('hf_key') || '';
-        hfKeyInput.addEventListener('input', () => localStorage.setItem('hf_key', hfKeyInput.value.trim()));
+<script>
+// ==================== پیکربندی ====================
+const CONFIG = {
+    MIN_REQUEST_INTERVAL: 1000,
+    MAX_RETRIES: 3,
+    MAX_FILE_SIZE_MB: 10,
+    MAX_INPUT_LENGTH: 10000,
+    MAX_MESSAGES: 200,
+    ALLOWED_IMAGE_TYPES: ['image/jpeg','image/png','image/gif','image/webp','image/bmp']
+};
 
-        function getKey() {
-            const key = hfKeyInput.value.trim();
-            if (!key.startsWith('hf_')) throw new Error('لطفاً توکن معتبر Hugging Face وارد کنید.');
-            return key;
-        }
+// ==================== وضعیت برنامه ====================
+const S = {
+    chatMessages: [],
+    pendingImageBase64: null,
+    pendingImageFile: null,
+    lastRequestTime: 0,
+    objectURLs: []
+};
 
-        async function callHF(model, payload) {
-            const key = getKey();
-            const res = await fetch(`https://api-inference.huggingface.co/models/${model}`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${key}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(payload)
-            });
-            if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                if (res.status === 503) throw new Error('مدل در حال بارگذاری است، کمی صبر کنید.');
-                throw new Error(err.error || `خطای ${res.status}`);
-            }
-            const contentType = res.headers.get('content-type');
-            if (contentType && (contentType.includes('image') || contentType.includes('video'))) {
-                return await res.blob();
-            }
-            return await res.json();
-        }
+// ==================== سیستم اعلان (Toast) ====================
+function showToast(msg, type='info', dur=3500) {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = 'toast toast-' + type;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => {
+        t.classList.add('toast-fade-out');
+        setTimeout(() => t.remove(), 300);
+    }, dur);
+}
 
-        function fileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result.split(',')[1]);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
+// ==================== تشخیص آفلاین ====================
+function checkOnline() {
+    document.getElementById('offlineBanner').classList.toggle('hidden', navigator.onLine);
+}
+window.addEventListener('online', () => { checkOnline(); showToast('اتصال اینترنت برقرار شد','success'); });
+window.addEventListener('offline', () => { checkOnline(); showToast('اتصال اینترنت قطع شد','error'); });
+checkOnline();
 
-        // ----- تب‌ها -----
-        const tabs = document.querySelectorAll('.tab');
-        const panels = document.querySelectorAll('.panel');
-        tabs.forEach(t => {
-            t.addEventListener('click', () => {
-                tabs.forEach(tb => tb.classList.remove('active'));
-                t.classList.add('active');
-                panels.forEach(p => p.classList.remove('active'));
-                document.getElementById(`panel-${t.dataset.tab}`).classList.add('active');
-            });
+// ==================== توابع کمکی ====================
+function escapeHtml(t) {
+    if (!t) return '';
+    const m = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'};
+    return String(t).replace(/[&<>"']/g, c => m[c]);
+}
+
+function renderMarkdown(text) {
+    if (!text) return '';
+    const blocks = [];
+    let h = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        blocks.push({ lang, code: code.trim() });
+        return '\x00CB' + (blocks.length - 1) + '\x00';
+    });
+    h = h.replace(/`([^`\n]+)`/g, (_, code) => {
+        blocks.push({ lang: '', code });
+        return '\x00CB' + (blocks.length - 1) + '\x00';
+    });
+    h = escapeHtml(h);
+    h = h.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    h = h.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    h = h.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+    h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    h = h.replace(/$$(.+?)$$$$(.+?)$$/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    h = h.replace(/^- (.+)$/gm, '<li>$1</li>');
+    h = h.replace(/((?:<li>.*<\/li>\s*)+)/g, '<ul>$1</ul>');
+    h = h.replace(/\n/g, '<br>');
+    h = h.replace(/\x00CB(\d+)\x00/g, (_, i) => {
+        const b = blocks[parseInt(i)];
+        const ec = escapeHtml(b.code);
+        return b.lang
+            ? '<pre class="code-block"><code class="lang-' + escapeHtml(b.lang) + '">' + ec + '</code></pre>'
+            : '<code class="inline-code">' + ec + '</code>';
+    });
+    return h;
+}
+
+function validateFile(file) {
+    if (!file) throw new Error('فایلی انتخاب نشده است');
+    if (file.size > CONFIG.MAX_FILE_SIZE_MB * 1024 * 1024)
+        throw new Error('حجم فایل نباید بیشتر از ' + CONFIG.MAX_FILE_SIZE_MB + ' مگابایت باشد (' + (file.size/1024/1024).toFixed(1) + ' MB)');
+    if (!CONFIG.ALLOWED_IMAGE_TYPES.includes(file.type))
+        throw new Error('فرمت فایل مجاز نیست. فقط JPG, PNG, GIF, WebP, BMP پذیرفته می‌شود');
+    return true;
+}
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result.split(',')[1]);
+        r.onerror = () => reject(new Error('خطا در خواندن فایل'));
+        r.readAsDataURL(file);
+    });
+}
+
+function makeURL(blob) {
+    const u = URL.createObjectURL(blob);
+    S.objectURLs.push(u);
+    return u;
+}
+
+function cleanupURLs() {
+    S.objectURLs.forEach(u => { try { URL.revokeObjectURL(u); } catch {} });
+    S.objectURLs.length = 0;
+}
+
+// ==================== مدیریت توکن (رمزگذاری) ====================
+function saveToken(t) {
+    try {
+        localStorage.setItem('hf_key_v2', btoa(unescape(encodeURIComponent(t))));
+        localStorage.removeItem('hf_key');
+    } catch {}
+}
+function loadToken() {
+    try {
+        const e = localStorage.getItem('hf_key_v2');
+        if (e) return decodeURIComponent(escape(atob(e)));
+    } catch {}
+    try {
+        const o = localStorage.getItem('hf_key');
+        if (o) { saveToken(o); return o; }
+    } catch {}
+    return '';
+}
+function getKey() {
+    const k = document.getElementById('hfKey').value.trim();
+    if (!k) throw new Error('لطفاً توکن Hugging Face را وارد کنید');
+    if (!k.startsWith('hf_')) throw new Error('توکن باید با hf_ شروع شود');
+    return k;
+}
+
+// ==================== مدیریت تنظیمات ====================
+function saveSettings() {
+    try {
+        const s = {};
+        ['chatModel','imageModel','videoModel','imgSize','temperature','maxTokens','topP','topK','repPenalty']
+            .forEach(id => { s[id] = document.getElementById(id).value; });
+        localStorage.setItem('app_settings', JSON.stringify(s));
+    } catch {}
+}
+function loadSettings() {
+    try {
+        const s = JSON.parse(localStorage.getItem('app_settings') || '{}');
+        Object.keys(s).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = s[id];
         });
+        document.getElementById('tempVal').textContent = document.getElementById('temperature').value;
+        document.getElementById('maxTokVal').textContent = document.getElementById('maxTokens').value;
+        document.getElementById('topPVal').textContent = document.getElementById('topP').value;
+        document.getElementById('topKVal').textContent = document.getElementById('topK').value;
+        document.getElementById('repVal').textContent = document.getElementById('repPenalty').value;
+    } catch {}
+}
 
-        // ----- بخش چت -----
-        const chatHistoryDiv = document.getElementById('chatHistory');
-        const chatInput = document.getElementById('chatInput');
-        const sendChatBtn = document.getElementById('sendChatBtn');
-        const clearChatBtn = document.getElementById('clearChatBtn');
-        const chatModelSelect = document.getElementById('chatModel');
-        const attachImageBtn = document.getElementById('attachImageBtn');
-        const chatImageInput = document.getElementById('chatImageInput');
-        const chatPreviewDiv = document.getElementById('chatPreview');
-        const chatPreviewImg = document.getElementById('chatPreviewImg');
-        const removeChatImgBtn = document.getElementById('removeChatImg');
+// ==================== محدودیت نرخ درخواست ====================
+async function waitRate() {
+    const elapsed = Date.now() - S.lastRequestTime;
+    if (elapsed < CONFIG.MIN_REQUEST_INTERVAL)
+        await new Promise(r => setTimeout(r, CONFIG.MIN_REQUEST_INTERVAL - elapsed));
+    S.lastRequestTime = Date.now();
+}
 
-        let chatMessages = JSON.parse(localStorage.getItem('chat_history') || '[]');
-        let pendingImageBase64 = null;
-        let pendingImageFile = null;
+// ==================== فراخوانی API ====================
+async function callHF(model, payload, ac) {
+    await waitRate();
+    const res = await fetch('https://api-inference.huggingface.co/models/' + model, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + getKey(), 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ac?.signal
+    });
+    if (!res.ok) {
+        let msg = 'خطای سرور (' + res.status + ')';
+        try { const e = await res.json(); msg = e.error || e.message || msg; } catch {
+            try { msg = (await res.text()) || msg; } catch {}
+        }
+        if (res.status === 503) msg = 'مدل در حال بارگذاری است، لطفاً چند لحظه صبر کنید';
+        if (res.status === 429) msg = 'تعداد درخواست‌ها بیش از حد مجاز. لطفاً کمی صبر کنید';
+        if (res.status === 401) msg = 'توکن نامعتبر است. لطفاً توکن خود را بررسی کنید';
+        if (res.status === 404) msg = 'مدل یافت نشد یا در دسترس نیست';
+        throw new Error(msg);
+    }
+    const ct = res.headers.get('content-type');
+    if (ct && (ct.includes('image') || ct.includes('video'))) return await res.blob();
+    return await res.json();
+}
 
-        function saveChat() {
-            localStorage.setItem('chat_history', JSON.stringify(chatMessages));
+async function callHFRetry(model, payload, ac) {
+    let lastErr;
+    for (let i = 0; i <= CONFIG.MAX_RETRIES; i++) {
+        try { return await callHF(model, payload, ac); }
+        catch (e) {
+            lastErr = e;
+            if (e.name === 'AbortError') throw e;
+            if (e.message.includes('بارگذاری') && i < CONFIG.MAX_RETRIES) {
+                const d = Math.pow(2, i) * 2000;
+                showToast('مدل در حال بارگذاری... تلاش مجدد ' + (i+1) + '/' + CONFIG.MAX_RETRIES, 'warning', d);
+                await new Promise(r => setTimeout(r, d));
+            } else throw e;
+        }
+    }
+    throw lastErr;
+}
+
+function advParams() {
+    return {
+        temperature: parseFloat(document.getElementById('temperature').value),
+        max_new_tokens: parseInt(document.getElementById('maxTokens').value),
+        top_p: parseFloat(document.getElementById('topP').value),
+        top_k: parseInt(document.getElementById('topK').value),
+        repetition_penalty: parseFloat(document.getElementById('repPenalty').value)
+    };
+}
+
+// ==================== تنظیمات پیشرفته ====================
+document.getElementById('settingsToggle').addEventListener('click', () =>
+    document.getElementById('settingsPanel').classList.toggle('open')
+);
+['temperature','maxTokens','topP','topK','repPenalty'].forEach(id => {
+    document.getElementById(id).addEventListener('input', e => {
+        const map = {temperature:'tempVal',maxTokens:'maxTokVal',topP:'topPVal',topK:'topKVal',repPenalty:'repVal'};
+        document.getElementById(map[id]).textContent = e.target.value;
+        saveSettings();
+    });
+});
+['chatModel','imageModel','videoModel','imgSize'].forEach(id =>
+    document.getElementById(id).addEventListener('change', saveSettings)
+);
+
+// ==================== تب‌ها ====================
+document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(tb => tb.classList.remove('active'));
+        t.classList.add('active');
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+    });
+});
+
+// ==================== ماژول چت ====================
+const chatDiv = document.getElementById('chatHistory');
+const chatIn = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendChatBtn');
+const cancelBtn = document.getElementById('cancelChatBtn');
+let chatAC = null;
+
+(function loadChat() {
+    try {
+        S.chatMessages = JSON.parse(localStorage.getItem('chat_history') || '[]');
+        if (!Array.isArray(S.chatMessages)) S.chatMessages = [];
+        if (S.chatMessages.length > CONFIG.MAX_MESSAGES) S.chatMessages = S.chatMessages.slice(-CONFIG.MAX_MESSAGES);
+    } catch { S.chatMessages = []; }
+})();
+
+function saveChat() {
+    try { localStorage.setItem('chat_history', JSON.stringify(S.chatMessages)); }
+    catch (e) {
+        if (e.name === 'QuotaExceededError') {
+            S.chatMessages = S.chatMessages.slice(-50);
+            try { localStorage.setItem('chat_history', JSON.stringify(S.chatMessages)); } catch {}
+            showToast('حافظه پر شد، تاریخچه کوتاه شد','warning');
+        }
+    }
+}
+
+function renderChat() {
+    chatDiv.innerHTML = '';
+    S.chatMessages.forEach((m, i) => {
+        const d = document.createElement('div');
+        d.className = 'message ' + m.role;
+        d.dataset.index = i;
+
+        // دکمه‌های عملیات
+        const acts = document.createElement('div');
+        acts.className = 'msg-actions';
+
+        const copyB = document.createElement('button');
+        copyB.className = 'msg-action-btn'; copyB.textContent = '📋'; copyB.title = 'کپی';
+        copyB.onclick = () => navigator.clipboard.writeText(m.content)
+            .then(() => showToast('متن کپی شد','success',1500)).catch(() => showToast('خطا در کپی','error'));
+        acts.appendChild(copyB);
+
+        if (m.role === 'user' && !m.editing) {
+            const edB = document.createElement('button');
+            edB.className = 'msg-action-btn'; edB.textContent = '✏️'; edB.title = 'ویرایش';
+            edB.onclick = () => startEdit(i);
+            acts.appendChild(edB);
         }
 
-        function renderChat() {
-            chatHistoryDiv.innerHTML = chatMessages.map((m, i) => `
-                <div class="message ${m.role}">
-                    ${m.role === 'assistant' ? '<button class="copy-btn" data-text="'+encodeURIComponent(m.content)+'">📋</button>' : ''}
-                    ${m.image ? `<img src="${m.image}" style="max-width:200px; border-radius:1rem; margin-bottom:0.3rem;">` : ''}
-                    ${escapeHtml(m.content)}
-                </div>
-            `).join('');
-            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
-            // bind copy buttons
-            document.querySelectorAll('.copy-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const text = decodeURIComponent(e.target.dataset.text);
-                    navigator.clipboard.writeText(text).then(() => alert('کپی شد'));
-                });
-            });
-        }
-        function escapeHtml(t) { return t.replace(/</g,'&lt;'); }
+        const delB = document.createElement('button');
+        delB.className = 'msg-action-btn'; delB.textContent = '🗑️'; delB.title = 'حذف';
+        delB.onclick = () => { S.chatMessages.splice(i,1); saveChat(); renderChat(); showToast('پیام حذف شد','info',2000); };
+        acts.appendChild(delB);
+        d.appendChild(acts);
 
-        attachImageBtn.addEventListener('click', () => chatImageInput.click());
-        chatImageInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            pendingImageFile = file;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                pendingImageBase64 = ev.target.result.split(',')[1];
-                chatPreviewImg.src = ev.target.result;
-                chatPreviewDiv.classList.remove('hidden');
+        // تصویر
+        if (m.image) {
+            const img = document.createElement('img');
+            img.src = m.image;
+            img.style.cssText = 'max-width:200px;border-radius:0.8rem;margin-bottom:0.3rem;display:block;';
+            img.alt = 'تصویر';
+            d.appendChild(img);
+        }
+
+        // محتوا یا ویرایش
+        if (m.editing) {
+            const ta = document.createElement('textarea');
+            ta.className = 'edit-area'; ta.value = m.content;
+            d.appendChild(ta);
+            const ea = document.createElement('div'); ea.className = 'edit-actions';
+            const sv = document.createElement('button');
+            sv.className = 'btn btn-small'; sv.textContent = '💾 ذخیره';
+            sv.onclick = () => {
+                if (!ta.value.trim()) { showToast('متن خالی مجاز نیست','warning'); return; }
+                S.chatMessages[i].content = ta.value.trim();
+                delete S.chatMessages[i].editing;
+                S.chatMessages.splice(i + 1);
+                saveChat(); renderChat(); showToast('ویرایش ذخیره شد','success',2000);
             };
-            reader.readAsDataURL(file);
-        });
-        removeChatImgBtn.addEventListener('click', () => {
-            pendingImageBase64 = null;
-            pendingImageFile = null;
-            chatImageInput.value = '';
-            chatPreviewDiv.classList.add('hidden');
-        });
+            const cn = document.createElement('button');
+            cn.className = 'btn btn-small btn-danger'; cn.textContent = '✕ لغو';
+            cn.onclick = () => { delete S.chatMessages[i].editing; renderChat(); };
+            ea.appendChild(sv); ea.appendChild(cn); d.appendChild(ea);
+        } else {
+            const ct = document.createElement('div');
+            ct.className = 'md-content';
+            ct.innerHTML = renderMarkdown(m.content);
+            d.appendChild(ct);
+        }
+        chatDiv.appendChild(d);
+    });
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+}
 
-        async function sendChatMessage() {
-            const text = chatInput.value.trim();
-            if (!text && !pendingImageBase64) return;
-            const userMsg = { role: 'user', content: text || 'تصویر زیر را تحلیل کن' };
-            if (pendingImageBase64) {
-                userMsg.image = `data:image/${pendingImageFile.type.split('/')[1]};base64,${pendingImageBase64}`;
-            }
-            chatMessages.push(userMsg);
-            chatInput.value = '';
-            // reset image state
-            pendingImageBase64 = null;
-            pendingImageFile = null;
-            chatImageInput.value = '';
-            chatPreviewDiv.classList.add('hidden');
-            renderChat();
-            saveChat();
-            sendChatBtn.disabled = true;
-            try {
-                const model = chatModelSelect.value;
-                const isVision = model.includes('llava') || model.includes('blip');
-                let payload;
-                if (isVision && userMsg.image) {
-                    // ارسال تصویر و سوال
-                    payload = {
-                        inputs: {
-                            image: pendingImageBase64 || (await fileToBase64(await fetch(userMsg.image).then(r=>r.blob()))),
-                            question: text || 'Describe the image'
-                        }
-                    };
-                } else {
-                    // مکالمه عادی
-                    const pastUser = chatMessages.filter(m => m.role === 'user').slice(0, -1).map(m => m.content);
-                    const pastAssistant = chatMessages.filter(m => m.role === 'assistant').map(m => m.content);
-                    payload = {
-                        inputs: {
-                            past_user_inputs: pastUser,
-                            generated_responses: pastAssistant,
-                            text: text
-                        }
-                    };
-                }
-                const result = await callHF(model, payload);
-                let responseText = '';
-                if (result.generated_text) responseText = result.generated_text;
-                else if (result.conversation?.generated_responses?.length) responseText = result.conversation.generated_responses[0];
-                else if (result[0]?.generated_text) responseText = result[0].generated_text;
-                else responseText = JSON.stringify(result);
-                chatMessages.push({ role: 'assistant', content: responseText });
-                saveChat();
-                renderChat();
-            } catch (e) {
-                chatMessages.push({ role: 'assistant', content: `⚠️ خطا: ${e.message}` });
-                renderChat();
-            } finally {
-                sendChatBtn.disabled = false;
-            }
+function startEdit(i) {
+    S.chatMessages[i].editing = true;
+    renderChat();
+    const ta = chatDiv.querySelector('[data-index="'+i+'"] .edit-area');
+    if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+
+// آپلود تصویر چت
+document.getElementById('attachImageBtn').addEventListener('click', () => document.getElementById('chatImageInput').click());
+document.getElementById('chatImageInput').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+        validateFile(f); S.pendingImageFile = f;
+        const r = new FileReader();
+        r.onload = ev => {
+            S.pendingImageBase64 = ev.target.result.split(',')[1];
+            document.getElementById('chatPreviewImg').src = ev.target.result;
+            document.getElementById('chatImgName').textContent = f.name;
+            document.getElementById('chatPreview').classList.remove('hidden');
+        };
+        r.readAsDataURL(f);
+    } catch (err) { showToast(err.message,'error'); e.target.value = ''; }
+});
+document.getElementById('removeChatImg').addEventListener('click', () => {
+    S.pendingImageBase64 = null; S.pendingImageFile = null;
+    document.getElementById('chatImageInput').value = '';
+    document.getElementById('chatPreview').classList.add('hidden');
+});
+
+// Drag & Drop چت
+chatDiv.addEventListener('dragover', e => { e.preventDefault(); chatDiv.classList.add('drop-active'); });
+chatDiv.addEventListener('dragleave', () => chatDiv.classList.remove('drop-active'));
+chatDiv.addEventListener('drop', e => {
+    e.preventDefault(); chatDiv.classList.remove('drop-active');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) {
+        try {
+            validateFile(f); S.pendingImageFile = f;
+            const r = new FileReader();
+            r.onload = ev => {
+                S.pendingImageBase64 = ev.target.result.split(',')[1];
+                document.getElementById('chatPreviewImg').src = ev.target.result;
+                document.getElementById('chatImgName').textContent = f.name;
+                document.getElementById('chatPreview').classList.remove('hidden');
+            };
+            r.readAsDataURL(f);
+        } catch (err) { showToast(err.message,'error'); }
+    }
+});
+
+// محدودیت طول ورودی
+chatIn.addEventListener('input', () => {
+    if (chatIn.value.length > CONFIG.MAX_INPUT_LENGTH) {
+        chatIn.value = chatIn.value.slice(0, CONFIG.MAX_INPUT_LENGTH);
+        showToast('حداکثر ' + CONFIG.MAX_INPUT_LENGTH + ' کاراکتر','warning');
+    }
+});
+
+// ارسال پیام
+async function sendChat() {
+    const text = chatIn.value.trim();
+    if (!text && !S.pendingImageBase64) return;
+    if (text.length > CONFIG.MAX_INPUT_LENGTH) { showToast('پیام بیش از حد طولانی','warning'); return; }
+
+    // ذخیره داده تصویر قبل از بازنشانی
+    const curImg64 = S.pendingImageBase64;
+    const curImgFile = S.pendingImageFile;
+
+    const um = { role:'user', content: text || 'تصویر زیر را تحلیل کن' };
+    if (curImg64 && curImgFile)
+        um.image = 'data:image/' + curImgFile.type.split('/')[1] + ';base64,' + curImg64;
+
+    S.chatMessages.push(um);
+    chatIn.value = '';
+    S.pendingImageBase64 = null; S.pendingImageFile = null;
+    document.getElementById('chatImageInput').value = '';
+    document.getElementById('chatPreview').classList.add('hidden');
+    renderChat(); saveChat();
+
+    sendBtn.disabled = true;
+    cancelBtn.classList.remove('hidden');
+    const ld = document.createElement('div');
+    ld.className = 'chat-loading'; ld.id = 'chatLoad';
+    ld.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+    chatDiv.appendChild(ld);
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+
+    chatAC = new AbortController();
+    try {
+        const model = document.getElementById('chatModel').value;
+        const isVis = model.includes('llava') || model.includes('blip');
+        const params = advParams();
+        let payload;
+
+        if (isVis && curImg64) {
+            payload = {
+                inputs: { image: curImg64, question: text || 'Describe the image in detail' },
+                parameters: { max_new_tokens: params.max_new_tokens }
+            };
+        } else {
+            const pu = S.chatMessages.filter(m => m.role === 'user').slice(0,-1).map(m => m.content);
+            const pa = S.chatMessages.filter(m => m.role === 'assistant').map(m => m.content);
+            payload = { inputs: { past_user_inputs: pu, generated_responses: pa, text }, parameters: params };
         }
 
-        sendChatBtn.addEventListener('click', sendChatMessage);
-        chatInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendChatMessage();
-            }
-        });
-        clearChatBtn.addEventListener('click', () => {
-            chatMessages = [];
-            saveChat();
-            renderChat();
-        });
+        const res = await callHFRetry(model, payload, chatAC);
+        let rt = '';
+        if (res.generated_text) rt = res.generated_text;
+        else if (res.conversation?.generated_responses?.length)
+            rt = res.conversation.generated_responses[res.conversation.generated_responses.length - 1];
+        else if (Array.isArray(res) && res[0]?.generated_text) rt = res[0].generated_text;
+        else if (typeof res === 'string') rt = res;
+        else rt = JSON.stringify(res);
 
-        // ----- بخش تصویر -----
-        const imgModel = document.getElementById('imageModel');
-        const imgPrompt = document.getElementById('imgPrompt');
-        const imgSize = document.getElementById('imgSize');
-        const imgFileInput = document.getElementById('imgFileInput');
-        const imgFileName = document.getElementById('imgFileName');
-        const strengthBox = document.getElementById('imgStrengthBox');
-        const strengthSlider = document.getElementById('strengthSlider');
-        const strengthVal = document.getElementById('strengthVal');
-        const genImgBtn = document.getElementById('genImgBtn');
-        const imgLoading = document.getElementById('imgLoading');
-        const imgResult = document.getElementById('imgResult');
-        const resultImg = document.getElementById('resultImg');
-        const downloadImgBtn = document.getElementById('downloadImgBtn');
-        const imgError = document.getElementById('imgError');
+        S.chatMessages.push({ role:'assistant', content: rt });
+    } catch (e) {
+        S.chatMessages.push({ role:'assistant', content: e.name === 'AbortError' ? '⚠️ درخواست لغو شد.' : '⚠️ خطا: ' + e.message });
+    } finally {
+        sendBtn.disabled = false; cancelBtn.classList.add('hidden'); chatAC = null;
+        const le = document.getElementById('chatLoad'); if (le) le.remove();
+        saveChat(); renderChat();
+    }
+}
 
-        document.getElementById('imgUploadTrigger').addEventListener('click', () => imgFileInput.click());
-        imgFileInput.addEventListener('change', (e) => {
-            if (e.target.files[0]) {
-                imgFileName.textContent = e.target.files[0].name;
-                strengthBox.classList.remove('hidden');
-            } else {
-                imgFileName.textContent = '';
-                strengthBox.classList.add('hidden');
-            }
-        });
-        strengthSlider.addEventListener('input', () => strengthVal.textContent = strengthSlider.value);
+sendBtn.addEventListener('click', sendChat);
+cancelBtn.addEventListener('click', () => { if (chatAC) chatAC.abort(); });
+chatIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+document.getElementById('clearChatBtn').addEventListener('click', () => {
+    S.chatMessages = []; saveChat(); renderChat(); showToast('گفتگو پاک شد','info');
+});
+document.getElementById('exportChatBtn').addEventListener('click', () => {
+    const txt = S.chatMessages.map(m => '[' + (m.role === 'user' ? 'کاربر' : 'دستیار') + ']: ' + m.content).join('\n\n');
+    const bl = new Blob([txt], { type:'text/plain;charset=utf-8' });
+    const u = URL.createObjectURL(bl);
+    const a = document.createElement('a'); a.href = u;
+    a.download = 'chat-' + new Date().toISOString().slice(0,10) + '.txt';
+    a.click(); URL.revokeObjectURL(u);
+    showToast('خروجی دانلود شد','success');
+});
 
-        genImgBtn.addEventListener('click', async () => {
-            const prompt = imgPrompt.value.trim();
-            if (!prompt) return showImgError('پرامپت وارد کنید');
-            imgError.classList.add('hidden');
-            imgResult.classList.add('hidden');
-            imgLoading.classList.remove('hidden');
-            genImgBtn.disabled = true;
-            try {
-                const [w, h] = imgSize.value.split('x');
-                let payload = { inputs: prompt };
-                if (imgFileInput.files[0]) {
-                    const b64 = await fileToBase64(imgFileInput.files[0]);
-                    payload = {
-                        inputs: prompt,
-                        parameters: {
-                            image: b64,
-                            strength: parseFloat(strengthSlider.value)
-                        }
-                    };
-                }
-                const blob = await callHF(imgModel.value, payload);
-                const url = URL.createObjectURL(blob);
-                resultImg.src = url;
-                imgLoading.classList.add('hidden');
-                imgResult.classList.remove('hidden');
-                downloadImgBtn.href = url;
-                downloadImgBtn.download = 'ai-image.png';
-            } catch (e) {
-                showImgError(e.message);
-                imgLoading.classList.add('hidden');
-            } finally {
-                genImgBtn.disabled = false;
-            }
-        });
-        function showImgError(msg) {
-            imgError.textContent = msg;
-            imgError.classList.remove('hidden');
+// ==================== ماژول تصویر ====================
+const imgDropZone = document.getElementById('imgDropZone');
+const imgFileIn = document.getElementById('imgFileInput');
+const strengthBox = document.getElementById('imgStrengthBox');
+const genImgBtn = document.getElementById('genImgBtn');
+const cancelImgBtn = document.getElementById('cancelImgBtn');
+let imgAC = null;
+
+imgDropZone.addEventListener('click', () => imgFileIn.click());
+imgFileIn.addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) { document.getElementById('imgFileName').textContent = ''; strengthBox.classList.add('hidden'); imgDropZone.classList.remove('has-file'); return; }
+    try {
+        validateFile(f);
+        document.getElementById('imgFileName').textContent = '✅ ' + f.name;
+        strengthBox.classList.remove('hidden');
+        imgDropZone.classList.add('has-file');
+    } catch (err) { showToast(err.message,'error'); imgFileIn.value = ''; }
+});
+document.getElementById('strengthSlider').addEventListener('input', e =>
+    document.getElementById('strengthVal').textContent = e.target.value
+);
+
+// Drag & Drop تصویر
+['dragover','dragenter'].forEach(ev => imgDropZone.addEventListener(ev, e => { e.preventDefault(); imgDropZone.classList.add('drag-over'); }));
+['dragleave','drop'].forEach(ev => imgDropZone.addEventListener(ev, () => imgDropZone.classList.remove('drag-over')));
+imgDropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (f) {
+        try {
+            validateFile(f);
+            const dt = new DataTransfer(); dt.items.add(f);
+            imgFileIn.files = dt.files;
+            document.getElementById('imgFileName').textContent = '✅ ' + f.name;
+            strengthBox.classList.remove('hidden');
+            imgDropZone.classList.add('has-file');
+        } catch (err) { showToast(err.message,'error'); }
+    }
+});
+
+genImgBtn.addEventListener('click', async () => {
+    const prompt = document.getElementById('imgPrompt').value.trim();
+    if (!prompt) { showImgErr('لطفاً پرامپت وارد کنید'); return; }
+    document.getElementById('imgError').classList.add('hidden');
+    document.getElementById('imgResult').classList.add('hidden');
+    document.getElementById('imgLoading').classList.remove('hidden');
+    genImgBtn.disabled = true; cancelImgBtn.classList.remove('hidden');
+    cleanupURLs();
+    imgAC = new AbortController();
+    try {
+        const [w, h] = document.getElementById('imgSize').value.split('x');
+        let payload;
+        if (imgFileIn.files[0]) {
+            const b64 = await fileToBase64(imgFileIn.files[0]);
+            payload = {
+                inputs: prompt,
+                parameters: { image: b64, strength: parseFloat(document.getElementById('strengthSlider').value), width: parseInt(w), height: parseInt(h) }
+            };
+        } else {
+            payload = { inputs: prompt, parameters: { width: parseInt(w), height: parseInt(h) } };
         }
+        const blob = await callHFRetry(document.getElementById('imageModel').value, payload, imgAC);
+        const url = makeURL(blob);
+        document.getElementById('resultImg').src = url;
+        document.getElementById('imgResult').classList.remove('hidden');
+        const dl = document.getElementById('downloadImgBtn'); dl.href = url; dl.download = 'ai-image.png';
+    } catch (e) {
+        if (e.name === 'AbortError') showToast('درخواست لغو شد','info');
+        else showImgErr(e.message);
+    } finally {
+        document.getElementById('imgLoading').classList.add('hidden');
+        genImgBtn.disabled = false; cancelImgBtn.classList.add('hidden'); imgAC = null;
+    }
+});
+cancelImgBtn.addEventListener('click', () => { if (imgAC) imgAC.abort(); });
+function showImgErr(m) { const e = document.getElementById('imgError'); e.textContent = m; e.classList.remove('hidden'); }
 
-        // ----- بخش ویدیو -----
-        const videoModel = document.getElementById('videoModel');
-        const vidPrompt = document.getElementById('vidPrompt');
-        const text2vidBox = document.getElementById('text2vidBox');
-        const img2vidBox = document.getElementById('img2vidBox');
-        const vidImgInput = document.getElementById('vidImgInput');
-        const vidImgName = document.getElementById('vidImgName');
-        const genVidBtn = document.getElementById('genVidBtn');
-        const vidLoading = document.getElementById('vidLoading');
-        const vidResult = document.getElementById('vidResult');
-        const resultVid = document.getElementById('resultVid');
-        const downloadVidBtn = document.getElementById('downloadVidBtn');
-        const vidError = document.getElementById('vidError');
+// ==================== ماژول ویدیو ====================
+const vidModel = document.getElementById('videoModel');
+const text2vid = document.getElementById('text2vidBox');
+const img2vid = document.getElementById('img2vidBox');
+const vidDropZone = document.getElementById('vidDropZone');
+const vidImgIn = document.getElementById('vidImgInput');
+const genVidBtn = document.getElementById('genVidBtn');
+const cancelVidBtn = document.getElementById('cancelVidBtn');
+let vidAC = null;
 
-        videoModel.addEventListener('change', function() {
-            const isImg2vid = this.value.includes('stable-video');
-            text2vidBox.classList.toggle('hidden', isImg2vid);
-            img2vidBox.classList.toggle('hidden', !isImg2vid);
-        });
+try {
+    vidModel.addEventListener('change', function() {
+        const isI2V = this.value.includes('stable-video');
+        text2vid.classList.toggle('hidden', isI2V);
+        img2vid.classList.toggle('hidden', !isI2V);
+        saveSettings();
+    });
+    // مقداردهی اولیه وضعیت
+    (function() {
+        const isI2V = vidModel.value.includes('stable-video');
+        text2vid.classList.toggle('hidden', isI2V);
+        img2vid.classList.toggle('hidden', !isI2V);
+    })();
+} catch (e) { showToast('خطا در تنظیم مدل ویدیو','error'); }
 
-        document.getElementById('vidImgTrigger').addEventListener('click', () => vidImgInput.click());
-        vidImgInput.addEventListener('change', (e) => {
-            if (e.target.files[0]) vidImgName.textContent = e.target.files[0].name;
-        });
+vidDropZone.addEventListener('click', () => vidImgIn.click());
+vidImgIn.addEventListener('change', e => {
+    if (e.target.files[0]) {
+        try {
+            validateFile(e.target.files[0]);
+            document.getElementById('vidImgName').textContent = '✅ ' + e.target.files[0].name;
+            vidDropZone.classList.add('has-file');
+        } catch (err) { showToast(err.message,'error'); vidImgIn.value = ''; }
+    }
+});
 
-        genVidBtn.addEventListener('click', async () => {
-            vidError.classList.add('hidden');
-            vidResult.classList.add('hidden');
-            vidLoading.classList.remove('hidden');
-            genVidBtn.disabled = true;
-            try {
-                const model = videoModel.value;
-                let payload;
-                if (model.includes('stable-video')) {
-                    const file = vidImgInput.files[0];
-                    if (!file) throw new Error('تصویر انتخاب کنید');
-                    const b64 = await fileToBase64(file);
-                    payload = { inputs: { image: b64 } };
-                } else {
-                    const prompt = vidPrompt.value.trim();
-                    if (!prompt) throw new Error('پرامپت بنویسید');
-                    payload = { inputs: prompt };
-                }
-                const blob = await callHF(model, payload);
-                const url = URL.createObjectURL(blob);
-                resultVid.src = url;
-                vidLoading.classList.add('hidden');
-                vidResult.classList.remove('hidden');
-                downloadVidBtn.href = url;
-                downloadVidBtn.download = 'ai-video.mp4';
-            } catch (e) {
-                vidError.textContent = e.message;
-                vidError.classList.remove('hidden');
-                vidLoading.classList.add('hidden');
-            } finally {
-                genVidBtn.disabled = false;
-            }
-        });
+// Drag & Drop ویدیو
+['dragover','dragenter'].forEach(ev => vidDropZone.addEventListener(ev, e => { e.preventDefault(); vidDropZone.classList.add('drag-over'); }));
+['dragleave','drop'].forEach(ev => vidDropZone.addEventListener(ev, () => vidDropZone.classList.remove('drag-over')));
+vidDropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (f) {
+        try {
+            validateFile(f);
+            const dt = new DataTransfer(); dt.items.add(f);
+            vidImgIn.files = dt.files;
+            document.getElementById('vidImgName').textContent = '✅ ' + f.name;
+            vidDropZone.classList.add('has-file');
+        } catch (err) { showToast(err.message,'error'); }
+    }
+});
 
-        renderChat();
-    </script>
+genVidBtn.addEventListener('click', async () => {
+    document.getElementById('vidError').classList.add('hidden');
+    document.getElementById('vidResult').classList.add('hidden');
+    document.getElementById('vidLoading').classList.remove('hidden');
+    genVidBtn.disabled = true; cancelVidBtn.classList.remove('hidden');
+    cleanupURLs();
+    vidAC = new AbortController();
+    try {
+        const model = vidModel.value;
+        let payload;
+        if (model.includes('stable-video')) {
+            const file = vidImgIn.files[0];
+            if (!file) throw new Error('لطفاً تصویر انتخاب کنید');
+            payload = { inputs: { image: await fileToBase64(file) } };
+        } else {
+            const p = document.getElementById('vidPrompt').value.trim();
+            if (!p) throw new Error('لطفاً پرامپت بنویسید');
+            payload = { inputs: p };
+        }
+        const blob = await callHFRetry(model, payload, vidAC);
+        const url = makeURL(blob);
+        document.getElementById('resultVid').src = url;
+        document.getElementById('vidResult').classList.remove('hidden');
+        const dl = document.getElementById('downloadVidBtn'); dl.href = url; dl.download = 'ai-video.mp4';
+    } catch (e) {
+        if (e.name === 'AbortError') showToast('درخواست لغو شد','info');
+        else { const er = document.getElementById('vidError'); er.textContent = e.message; er.classList.remove('hidden'); }
+    } finally {
+        document.getElementById('vidLoading').classList.add('hidden');
+        genVidBtn.disabled = false; cancelVidBtn.classList.add('hidden'); vidAC = null;
+    }
+});
+cancelVidBtn.addEventListener('click', () => { if (vidAC) vidAC.abort(); });
+
+// ==================== راه‌اندازی ====================
+(function init() {
+    const tok = loadToken();
+    if (tok) document.getElementById('hfKey').value = tok;
+    document.getElementById('hfKey').addEventListener('input', e => saveToken(e.target.value.trim()));
+    loadSettings();
+    renderChat();
+    checkOnline();
+})();
+</script>
 </body>
 </html>
